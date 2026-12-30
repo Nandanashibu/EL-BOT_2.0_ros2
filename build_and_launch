@@ -1,0 +1,10 @@
+sudo apt install python3-numpy python3-colcon-common-extensions liburdfdom-tools \
+  ros-$ROS_DISTRO-robot-state-publisher ros-$ROS_DISTRO-joint-state-publisher \
+  ros-$ROS_DISTRO-joint-state-publisher-gui ros-$ROS_DISTRO-rviz2
+
+python3 make_eldercare_ws.py
+cd ~/eldercare_ws
+check_urdf src/eldercare_robot_description/urdf/eldercare_robot.urdf
+colcon build --symlink-install
+source install/setup.bash
+ros2 launch eldercare_robot_description display.launch.py

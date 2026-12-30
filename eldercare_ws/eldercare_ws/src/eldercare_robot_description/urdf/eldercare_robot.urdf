@@ -1,0 +1,727 @@
+<?xml version="1.0"?>
+<!-- Self-balancing elder-care robot. X forward, Y left, Z up, metres and radians.
+     Zero pose: arms straight down. Masses are estimates; confirm on the real robot. -->
+<robot name="eldercare_robot">
+  <material name="white"><color rgba="0.97 0.97 0.98 1"/></material>
+  <material name="graphite"><color rgba="0.29 0.31 0.34 1"/></material>
+  <material name="teal"><color rgba="0.10 0.76 0.80 1"/></material>
+  <material name="black_glass"><color rgba="0.02 0.03 0.04 1"/></material>
+  <material name="glow"><color rgba="0.92 0.97 1 1"/></material>
+  <material name="rubber"><color rgba="0.20 0.22 0.25 1"/></material>
+  <material name="aluminium"><color rgba="0.72 0.75 0.78 1"/></material>
+
+  <!-- Point on the floor midway between the wheels -->
+  <link name="base_footprint">
+  </link>
+
+  <!-- L0 body, frame, battery and motors; origin at the wheel axle -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 -0.13" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/body_shell.stl"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 -0.13" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/neck.stl"/></geometry>
+      <material name="graphite"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 -0.13" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/chest_light.stl"/></geometry>
+      <material name="teal"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 -0.13" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/internal_frame.stl"/></geometry>
+      <material name="aluminium"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.04" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.165" length="0.26"/></geometry>
+    </collision>
+    <collision>
+      <origin xyz="0 0 0.32" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.125" length="0.3"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="-0.004 0 0.12" rpy="0 0 0"/>
+      <mass value="11.2"/>
+      <inertia ixx="0.3173" ixy="0" ixz="0" iyy="0.3065" iyz="0" izz="0.1572"/>
+    </inertial>
+  </link>
+  <!-- base_joint -->
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0.13" rpy="0 0 0"/>
+  </joint>
+
+  <!-- L1 head -->
+  <link name="head_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/head_shell.stl"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/face_glass.stl"/></geometry>
+      <material name="black_glass"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/face_features.stl"/></geometry>
+      <material name="glow"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/ear_pods.stl"/></geometry>
+      <material name="graphite"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/ear_rings.stl"/></geometry>
+      <material name="teal"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.2 0.38 0.21"/></geometry>
+    </collision>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.06" length="0.45"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.01 0 0" rpy="0 0 0"/>
+      <mass value="2.1"/>
+      <inertia ixx="0.03299" ixy="0" ixz="0" iyy="0.01472" iyz="0" izz="0.03227"/>
+    </inertial>
+  </link>
+  <!-- J1 head yaw, ST3215 -->
+  <joint name="head_yaw_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="head_link"/>
+    <origin xyz="0 0 0.665" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.3963" upper="1.3963" effort="0.98" velocity="4.7"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+
+  <!-- Right pitch carrier -->
+  <link name="right_shoulder_pitch_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/shoulder_shaft.stl"/></geometry>
+      <material name="aluminium"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.2"/>
+      <inertia ixx="0.00012" ixy="0" ixz="0" iyy="0.00012" iyz="0" izz="0.00012"/>
+    </inertial>
+  </link>
+  <!-- J2 forward positive, STS3250 with 3:1 -->
+  <joint name="right_shoulder_pitch_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="right_shoulder_pitch_link"/>
+    <origin xyz="0 -0.15 0.415" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.7854" upper="2.9671" effort="3.9" velocity="2.6"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+
+  <!-- Right shoulder ball -->
+  <link name="right_shoulder_roll_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/shoulder_ball.stl"/></geometry>
+      <material name="graphite"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.048"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.2"/>
+      <inertia ixx="0.0002133" ixy="0" ixz="0" iyy="0.0002133" iyz="0" izz="0.0002133"/>
+    </inertial>
+  </link>
+  <!-- J3 outward positive, STS3250 with 3:1 -->
+  <joint name="right_shoulder_roll_joint" type="revolute">
+    <parent link="right_shoulder_pitch_link"/>
+    <child link="right_shoulder_roll_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="0" upper="1.7453" effort="3.9" velocity="2.6"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+
+  <!-- Right upper arm, 165 mm -->
+  <link name="right_upper_arm_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/upper_arm.stl"/></geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.0915" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.029" length="0.091"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 -0.095" rpy="0 0 0"/>
+      <mass value="0.5"/>
+      <inertia ixx="0.0008302" ixy="0" ixz="0" iyy="0.0008302" iyz="0" izz="0.0002521"/>
+    </inertial>
+  </link>
+  <!-- J4 outward positive, STS3250 with 2.56:1 -->
+  <joint name="right_upper_arm_turn_joint" type="revolute">
+    <parent link="right_shoulder_roll_link"/>
+    <child link="right_upper_arm_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-1.5708" upper="1.5708" effort="3.3" velocity="3.0"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+
+  <!-- Right forearm, 150 mm -->
+  <link name="right_forearm_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/forearm.stl"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/elbow_ball.stl"/></geometry>
+      <material name="graphite"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.0845" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.027" length="0.113"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 -0.08" rpy="0 0 0"/>
+      <mass value="0.26"/>
+      <inertia ixx="0.0004203" ixy="0" ixz="0" iyy="0.0004203" iyz="0" izz="0.0001083"/>
+    </inertial>
+  </link>
+  <!-- J5 bends forward, STS3250 direct -->
+  <joint name="right_elbow_joint" type="revolute">
+    <parent link="right_upper_arm_link"/>
+    <child link="right_forearm_link"/>
+    <origin xyz="0 0 -0.165" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0" upper="2.2689" effort="1.45" velocity="7.2"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+
+  <!-- Right palm -->
+  <link name="right_hand_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/palm.stl"/></geometry>
+      <material name="graphite"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.02" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.0255" length="0.056"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 -0.018" rpy="0 0 0"/>
+      <mass value="0.13"/>
+      <inertia ixx="5.417e-05" ixy="0" ixz="0" iyy="5.417e-05" iyz="0" izz="5.417e-05"/>
+    </inertial>
+  </link>
+  <!-- J6 wrist, ST3215 with 2.56:1 -->
+  <joint name="right_wrist_joint" type="revolute">
+    <parent link="right_forearm_link"/>
+    <child link="right_hand_link"/>
+    <origin xyz="0 0 -0.15" rpy="0 0 0"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-1.5708" upper="1.5708" effort="2.3" velocity="1.8"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+
+  <!-- Right front finger -->
+  <link name="right_finger_front_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/finger.stl"/></geometry>
+      <material name="graphite"/>
+    </visual>
+    <collision>
+      <origin xyz="0.004 0 -0.024" rpy="0 0 0"/>
+      <geometry><box size="0.014 0.014 0.045"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.004 0 -0.022" rpy="0 0 0"/>
+      <mass value="0.02"/>
+      <inertia ixx="4.493e-06" ixy="0" ixz="0" iyy="4.542e-06" iyz="0" izz="7.017e-07"/>
+    </inertial>
+  </link>
+
+  <!-- Right rear finger -->
+  <link name="right_finger_rear_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 3.1416"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/finger.stl"/></geometry>
+      <material name="graphite"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.004 0 -0.024" rpy="0 0 0"/>
+      <geometry><box size="0.014 0.014 0.045"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="-0.004 0 -0.022" rpy="0 0 0"/>
+      <mass value="0.02"/>
+      <inertia ixx="4.493e-06" ixy="0" ixz="0" iyy="4.542e-06" iyz="0" izz="7.017e-07"/>
+    </inertial>
+  </link>
+  <!-- J7 gripper: 0 closed, 0.73 rad = 60 mm open -->
+  <joint name="right_gripper_joint" type="revolute">
+    <parent link="right_hand_link"/>
+    <child link="right_finger_front_link"/>
+    <origin xyz="0.011 0 -0.0435" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0" upper="0.7297" effort="0.42" velocity="3.4"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+  <!-- Meshed second finger -->
+  <joint name="right_gripper_mimic_joint" type="revolute">
+    <parent link="right_hand_link"/>
+    <child link="right_finger_rear_link"/>
+    <origin xyz="-0.011 0 -0.0435" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="0.7297" effort="0.42" velocity="3.4"/>
+    <dynamics damping="0.05" friction="0.02"/>
+    <mimic joint="right_gripper_joint" multiplier="1" offset="0"/>
+  </joint>
+
+  <!-- Right fingertip frame, for checking reach -->
+  <link name="right_hand_tip">
+  </link>
+  <!-- right_hand_tip_joint -->
+  <joint name="right_hand_tip_joint" type="fixed">
+    <parent link="right_hand_link"/>
+    <child link="right_hand_tip"/>
+    <origin xyz="0 0 -0.095" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Left pitch carrier -->
+  <link name="left_shoulder_pitch_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/shoulder_shaft.stl"/></geometry>
+      <material name="aluminium"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.2"/>
+      <inertia ixx="0.00012" ixy="0" ixz="0" iyy="0.00012" iyz="0" izz="0.00012"/>
+    </inertial>
+  </link>
+  <!-- J8 forward positive, STS3250 with 3:1 -->
+  <joint name="left_shoulder_pitch_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="left_shoulder_pitch_link"/>
+    <origin xyz="0 0.15 0.415" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.7854" upper="2.9671" effort="3.9" velocity="2.6"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+
+  <!-- Left shoulder ball -->
+  <link name="left_shoulder_roll_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/shoulder_ball.stl"/></geometry>
+      <material name="graphite"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.048"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.2"/>
+      <inertia ixx="0.0002133" ixy="0" ixz="0" iyy="0.0002133" iyz="0" izz="0.0002133"/>
+    </inertial>
+  </link>
+  <!-- J9 outward positive, STS3250 with 3:1 -->
+  <joint name="left_shoulder_roll_joint" type="revolute">
+    <parent link="left_shoulder_pitch_link"/>
+    <child link="left_shoulder_roll_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="1.7453" effort="3.9" velocity="2.6"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+
+  <!-- Left upper arm, 165 mm -->
+  <link name="left_upper_arm_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/upper_arm.stl"/></geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.0915" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.029" length="0.091"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 -0.095" rpy="0 0 0"/>
+      <mass value="0.5"/>
+      <inertia ixx="0.0008302" ixy="0" ixz="0" iyy="0.0008302" iyz="0" izz="0.0002521"/>
+    </inertial>
+  </link>
+  <!-- J10 outward positive, STS3250 with 2.56:1 -->
+  <joint name="left_upper_arm_turn_joint" type="revolute">
+    <parent link="left_shoulder_roll_link"/>
+    <child link="left_upper_arm_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.5708" upper="1.5708" effort="3.3" velocity="3.0"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+
+  <!-- Left forearm, 150 mm -->
+  <link name="left_forearm_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/forearm.stl"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/elbow_ball.stl"/></geometry>
+      <material name="graphite"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.0845" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.027" length="0.113"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 -0.08" rpy="0 0 0"/>
+      <mass value="0.26"/>
+      <inertia ixx="0.0004203" ixy="0" ixz="0" iyy="0.0004203" iyz="0" izz="0.0001083"/>
+    </inertial>
+  </link>
+  <!-- J11 bends forward, STS3250 direct -->
+  <joint name="left_elbow_joint" type="revolute">
+    <parent link="left_upper_arm_link"/>
+    <child link="left_forearm_link"/>
+    <origin xyz="0 0 -0.165" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0" upper="2.2689" effort="1.45" velocity="7.2"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+
+  <!-- Left palm -->
+  <link name="left_hand_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/palm.stl"/></geometry>
+      <material name="graphite"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.02" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.0255" length="0.056"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 -0.018" rpy="0 0 0"/>
+      <mass value="0.13"/>
+      <inertia ixx="5.417e-05" ixy="0" ixz="0" iyy="5.417e-05" iyz="0" izz="5.417e-05"/>
+    </inertial>
+  </link>
+  <!-- J12 wrist, ST3215 with 2.56:1 -->
+  <joint name="left_wrist_joint" type="revolute">
+    <parent link="left_forearm_link"/>
+    <child link="left_hand_link"/>
+    <origin xyz="0 0 -0.15" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.5708" upper="1.5708" effort="2.3" velocity="1.8"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+
+  <!-- Left front finger -->
+  <link name="left_finger_front_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/finger.stl"/></geometry>
+      <material name="graphite"/>
+    </visual>
+    <collision>
+      <origin xyz="0.004 0 -0.024" rpy="0 0 0"/>
+      <geometry><box size="0.014 0.014 0.045"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.004 0 -0.022" rpy="0 0 0"/>
+      <mass value="0.02"/>
+      <inertia ixx="4.493e-06" ixy="0" ixz="0" iyy="4.542e-06" iyz="0" izz="7.017e-07"/>
+    </inertial>
+  </link>
+
+  <!-- Left rear finger -->
+  <link name="left_finger_rear_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 3.1416"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/finger.stl"/></geometry>
+      <material name="graphite"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.004 0 -0.024" rpy="0 0 0"/>
+      <geometry><box size="0.014 0.014 0.045"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="-0.004 0 -0.022" rpy="0 0 0"/>
+      <mass value="0.02"/>
+      <inertia ixx="4.493e-06" ixy="0" ixz="0" iyy="4.542e-06" iyz="0" izz="7.017e-07"/>
+    </inertial>
+  </link>
+  <!-- J13 gripper: 0 closed, 0.73 rad = 60 mm open -->
+  <joint name="left_gripper_joint" type="revolute">
+    <parent link="left_hand_link"/>
+    <child link="left_finger_front_link"/>
+    <origin xyz="0.011 0 -0.0435" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0" upper="0.7297" effort="0.42" velocity="3.4"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+  <!-- Meshed second finger -->
+  <joint name="left_gripper_mimic_joint" type="revolute">
+    <parent link="left_hand_link"/>
+    <child link="left_finger_rear_link"/>
+    <origin xyz="-0.011 0 -0.0435" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="0.7297" effort="0.42" velocity="3.4"/>
+    <dynamics damping="0.05" friction="0.02"/>
+    <mimic joint="left_gripper_joint" multiplier="1" offset="0"/>
+  </joint>
+
+  <!-- Left fingertip frame, for checking reach -->
+  <link name="left_hand_tip">
+  </link>
+  <!-- left_hand_tip_joint -->
+  <joint name="left_hand_tip_joint" type="fixed">
+    <parent link="left_hand_link"/>
+    <child link="left_hand_tip"/>
+    <origin xyz="0 0 -0.095" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Left wheel, 260 x 60 mm -->
+  <link name="left_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/tyre.stl"/></geometry>
+      <material name="rubber"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/wheel_hub.stl"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/wheel_ring.stl"/></geometry>
+      <material name="teal"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.13" length="0.06"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.85"/>
+      <inertia ixx="0.003763" ixy="0" ixz="0" iyy="0.007172" iyz="0" izz="0.003763"/>
+    </inertial>
+  </link>
+  <!-- J14 drive wheel, RMCS-1219, 1:1 belt -->
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+    <origin xyz="0 0.215 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="2.94" velocity="7.96"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+
+  <!-- Right wheel, 260 x 60 mm -->
+  <link name="right_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/tyre.stl"/></geometry>
+      <material name="rubber"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 3.1416"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/wheel_hub.stl"/></geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 3.1416"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/wheel_ring.stl"/></geometry>
+      <material name="teal"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.13" length="0.06"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.85"/>
+      <inertia ixx="0.003763" ixy="0" ixz="0" iyy="0.007172" iyz="0" izz="0.003763"/>
+    </inertial>
+  </link>
+  <!-- J15 drive wheel, RMCS-1219, 1:1 belt -->
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel_link"/>
+    <origin xyz="0 -0.215 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="2.94" velocity="7.96"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+
+  <!-- 28-slot medicine carousel -->
+  <link name="carousel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/carousel.stl"/></geometry>
+      <material name="white"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.45"/>
+      <inertia ixx="0.001118" ixy="0" ixz="0" iyy="0.001118" iyz="0" izz="0.002168"/>
+    </inertial>
+  </link>
+  <!-- J16 carousel, one slot = 0.2244 rad -->
+  <joint name="carousel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="carousel_link"/>
+    <origin xyz="0.03 0 0.117" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="0.98" velocity="4.7"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+
+  <!-- Curved medicine door -->
+  <link name="medicine_door_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/door.stl"/></geometry>
+      <material name="white"/>
+    </visual>
+    <inertial>
+      <origin xyz="0.018 -0.12 0.08" rpy="0 0 0"/>
+      <mass value="0.18"/>
+      <inertia ixx="0.001272" ixy="0" ixz="0" iyy="0.0004144" iyz="0" izz="0.00087"/>
+    </inertial>
+  </link>
+  <!-- J17 door, hinged on the robot's left edge -->
+  <joint name="medicine_door_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="medicine_door_link"/>
+    <origin xyz="0.1368 0.12 -0.005" rpy="0 0 0"/>
+    <axis xyz="-0.17148 0 0.98519"/>
+    <limit lower="0" upper="1.6581" effort="0.98" velocity="4.7"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+
+  <!-- Front parking foot -->
+  <link name="front_foot_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/foot.stl"/></geometry>
+      <material name="graphite"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.043" rpy="0 0 0"/>
+      <geometry><box size="0.02 0.158 0.01"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.06" rpy="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.0003433" ixy="0" ixz="0" iyy="3.625e-05" iyz="0" izz="0.000317"/>
+    </inertial>
+  </link>
+
+  <!-- Rear parking foot -->
+  <link name="rear_foot_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://eldercare_robot_description/meshes/foot.stl"/></geometry>
+      <material name="graphite"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.043" rpy="0 0 0"/>
+      <geometry><box size="0.02 0.158 0.01"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.06" rpy="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.0003433" ixy="0" ixz="0" iyy="3.625e-05" iyz="0" izz="0.000317"/>
+    </inertial>
+  </link>
+  <!-- J18 parking stand: 0 stowed, 0.038 m on the floor -->
+  <joint name="parking_stand_joint" type="prismatic">
+    <parent link="base_link"/>
+    <child link="front_foot_link"/>
+    <origin xyz="0.105 0 -0.13" rpy="0 0 0"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="0" upper="0.038" effort="22" velocity="0.3"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+  <!-- rear_foot_mimic_joint -->
+  <joint name="rear_foot_mimic_joint" type="prismatic">
+    <parent link="base_link"/>
+    <child link="rear_foot_link"/>
+    <origin xyz="-0.105 0 -0.13" rpy="0 0 0"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="0" upper="0.038" effort="22" velocity="0.3"/>
+    <dynamics damping="0.05" friction="0.02"/>
+    <mimic joint="parking_stand_joint" multiplier="1" offset="0"/>
+  </joint>
+
+  <!-- Sensor frame -->
+  <link name="camera_link">
+  </link>
+  <!-- camera_link_joint -->
+  <joint name="camera_link_joint" type="fixed">
+    <parent link="head_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.078 -0.135 0" rpy="0 -0.2618 0"/>
+  </joint>
+
+  <!-- Sensor frame -->
+  <link name="camera_optical_frame">
+  </link>
+  <!-- camera_optical_frame_joint -->
+  <joint name="camera_optical_frame_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708"/>
+  </joint>
+
+  <!-- Sensor frame -->
+  <link name="lidar_link">
+  </link>
+  <!-- lidar_link_joint -->
+  <joint name="lidar_link_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0.094 0 0.212" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Sensor frame -->
+  <link name="imu_link">
+  </link>
+  <!-- imu_link_joint -->
+  <joint name="imu_link_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0.045 -0.005" rpy="0 0 0"/>
+  </joint>
+</robot>
